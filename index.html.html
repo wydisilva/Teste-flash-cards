@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Battlecards SPIN Selling — Pré-vendas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0F0E17;
+    --ink-muted: #5C5A6E;
+    --ink-faint: #A9A8B3;
+    --paper: #FAFAF8;
+    --surface: #FFFFFF;
+    --border: #E8E7E2;
+
+    --s-hue: #1A3C6E;
+    --s-bg: #EAF0FA;
+    --s-mid: #4A7BC4;
+
+    --p-hue: #6E1A1A;
+    --p-bg: #FAF0EA;
+    --p-mid: #C44A4A;
+
+    --i-hue: #4A1A6E;
+    --i-bg: #F2EAFA;
+    --i-mid: #8A4AC4;
+
+    --n-hue: #1A5C2E;
+    --n-bg: #EAFAF0;
+    --n-mid: #3AAC6A;
+
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.07), 0 4px 16px rgba(0,0,0,0.05);
+    --shadow-card: 0 2px 8px rgba(0,0,0,0.08), 0 12px 40px rgba(0,0,0,0.08);
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    background: var(--ink);
+    padding: 0 2rem;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 15px;
+    color: #fff;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .topbar-logo span {
+    display: inline-block;
+    background: #fff;
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.05em;
+    font-family: 'Inter', sans-serif;
+  }
+  .topbar-subtitle {
+    font-size: 12px;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 0.03em;
+  }
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .progress-pill {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+  }
+  .progress-dots {
+    display: flex;
+    gap: 4px;
+  }
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    transition: background 0.3s;
+  }
+  .dot.done { background: rgba(255,255,255,0.8); }
+  .dot.active { background: #fff; }
+
+  /* ── LAYOUT ── */
+  .layout {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    min-height: calc(100vh - 56px);
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: sticky;
+    top: 56px;
+    height: calc(100vh - 56px);
+    overflow-y: auto;
+  }
+  .sidebar-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 6px;
+    margin-top: 4px;
+    padding-left: 4px;
+  }
+  .spin-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    cursor: pointer;
+    background: transparent;
+    text-align: left;
+    transition: all 0.18s;
+    width: 100%;
+  }
+  .spin-btn:hover { background: var(--paper); }
+  .spin-btn.active { border-color: var(--active-border); background: var(--active-bg); }
+  .spin-letter {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    line-height: 1;
+    min-width: 22px;
+    color: var(--active-color, var(--ink-faint));
+  }
+  .spin-btn:not(.active) .spin-letter { color: var(--ink-faint); }
+  .spin-info { flex: 1; }
+  .spin-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+  .spin-btn:not(.active) .spin-name { color: var(--ink-muted); }
+  .spin-desc {
+    font-size: 11px;
+    color: var(--ink-faint);
+    margin-top: 2px;
+    line-height: 1.4;
+  }
+  .spin-badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 99px;
+    background: var(--active-bg);
+    color: var(--active-color);
+    margin-top: 3px;
+    display: inline-block;
+  }
+  .sidebar-divider { height: 1px; background: var(--border); margin: 8px 0; }
+
+  /* ── MAIN ── */
+  .main {
+    padding: 2rem 2.5rem;
+    max-width: 820px;
+  }
+
+  /* ── PHASE HEADER ── */
+  .phase-header {
+    margin-bottom: 1.75rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .phase-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--phase-color);
+    margin-bottom: 6px;
+  }
+  .phase-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 26px;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+  .phase-objective {
+    font-size: 13px;
+    color: var(--ink-muted);
+    line-height: 1.6;
+    margin-top: 8px;
+    max-width: 480px;
+  }
+  .phase-nav {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .phase-nav button {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--ink-muted);
+    font-size: 16px;
+    transition: all 0.15s;
+  }
+  .phase-nav button:hover:not(:disabled) { border-color: var(--ink); color: var(--ink); }
+  .phase-nav button:disabled { opacity: 0.3; cursor: default; }
+
+  /* ── CARD STACK ── */
+  .card-counter {
+    font-size: 12px;
+    color: var(--ink-faint);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-counter-bar {
+    flex: 1;
+    height: 2px;
+    background: var(--border);
+    border-radius: 1px;
+    overflow: hidden;
+    max-width: 120px;
+  }
+  .card-counter-fill {
+    height: 100%;
+    background: var(--phase-color);
+    border-radius: 1px;
+    transition: width 0.3s;
+  }
+
+  .battlecard {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    animation: slideIn 0.25s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-top {
+    background: var(--phase-bg);
+    padding: 1.5rem 1.75rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-type-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--phase-color);
+    margin-bottom: 10px;
+  }
+  .card-type-tag::before {
+    content: '';
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--phase-mid);
+  }
+  .card-question {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 19px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .card-context {
+    font-size: 13px;
+    color: var(--ink-muted);
+    line-height: 1.6;
+  }
+
+  .card-body {
+    padding: 1.5rem 1.75rem;
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .card-section-title {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 10px;
+  }
+
+  /* ── SCRIPTS ── */
+  .script-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .script-tab {
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .script-tab.active {
+    background: var(--phase-bg);
+    border-color: var(--phase-mid);
+    color: var(--phase-color);
+    font-weight: 500;
+  }
+  .script-box {
+    background: var(--paper);
+    border-radius: var(--radius-sm);
+    border-left: 3px solid var(--phase-mid);
+    padding: 14px 16px;
+    font-size: 14px;
+    color: var(--ink);
+    line-height: 1.65;
+    font-style: italic;
+  }
+  .script-box strong { font-style: normal; font-weight: 500; }
+
+  /* ── TIP ── */
+  .tip-box {
+    background: #FFFBEA;
+    border: 1px solid #F0E0A0;
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .tip-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .tip-text { font-size: 13px; color: #5A4A00; line-height: 1.6; }
+
+  /* ── SINAIS DE ALERTA ── */
+  .signals-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .signal {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: 12px;
+    color: var(--ink-muted);
+    line-height: 1.5;
+  }
+  .signal-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+  .signal-dot.green { background: #3AAC6A; }
+  .signal-dot.red { background: #C44A4A; }
+
+  /* ── OBJECTION STRIP ── */
+  .objection-strip {
+    background: #FEF2F2;
+    border: 1px solid #FECDCC;
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+  }
+  .objection-q {
+    font-size: 12px;
+    font-weight: 600;
+    color: #9B1C1C;
+    margin-bottom: 6px;
+  }
+  .objection-a {
+    font-size: 13px;
+    color: #5A1C1C;
+    line-height: 1.55;
+  }
+
+  /* ── CARD FOOTER ── */
+  .card-footer {
+    padding: 1rem 1.75rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--paper);
+  }
+  .footer-hint { font-size: 12px; color: var(--ink-faint); }
+  .footer-btns { display: flex; gap: 8px; }
+  .btn {
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--ink); color: var(--ink); }
+  .btn:disabled { opacity: 0.35; cursor: default; }
+  .btn.primary {
+    background: var(--phase-mid);
+    color: #fff;
+    border-color: transparent;
+  }
+  .btn.primary:hover:not(:disabled) { opacity: 0.88; }
+
+  /* ── CHEAT SHEET ── */
+  .cheatsheet-wrap {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+  .cheatsheet-title {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 1rem;
+  }
+  .cheatsheet-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .cheatsheet-cell {
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .cheatsheet-cell:hover { border-color: var(--ink-faint); }
+  .cheatsheet-cell.active { border-color: var(--phase-mid); background: var(--phase-bg); }
+  .cheatsheet-letter { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; }
+  .cheatsheet-word { font-size: 11px; color: var(--ink-muted); margin-top: 2px; }
+  .cheatsheet-count { font-size: 10px; color: var(--ink-faint); margin-top: 4px; }
+
+  @media (max-width: 700px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; flex-direction: row; flex-wrap: wrap; padding: 1rem; gap: 4px; }
+    .spin-btn { width: auto; flex: 1 1 45%; }
+    .main { padding: 1.25rem; }
+    .signals-grid { grid-template-columns: 1fr; }
+    .cheatsheet-grid { grid-template-columns: repeat(2, 1fr); }
+    .phase-header { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-logo">
+    SPIN Battlecards
+    <span>PRÉ-VENDAS</span>
+  </div>
+  <div class="topbar-subtitle">Projeto de Autoria Escolar</div>
+  <div class="progress-row">
+    <span class="progress-pill" id="progress-label">0 de 8</span>
+    <div class="progress-dots" id="progress-dots"></div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <p class="sidebar-label">Etapas SPIN</p>
+    <button class="spin-btn" id="btn-S" onclick="setPhase('S')"
+      style="--active-color:#1A3C6E;--active-border:#4A7BC4;--active-bg:#EAF0FA;">
+      <span class="spin-letter" style="--active-color:#1A3C6E;">S</span>
+      <div class="spin-info">
+        <div class="spin-name">Situação</div>
+        <div class="spin-desc">Mapear o contexto da escola</div>
+        <div class="spin-badge" style="display:none;--active-color:#1A3C6E;--active-bg:#EAF0FA;">2 cards</div>
+      </div>
+    </button>
+    <button class="spin-btn" id="btn-P" onclick="setPhase('P')"
+      style="--active-color:#6E1A1A;--active-border:#C44A4A;--active-bg:#FAF0EA;">
+      <span class="spin-letter" style="--active-color:#6E1A1A;">P</span>
+      <div class="spin-info">
+        <div class="spin-name">Problema</div>
+        <div class="spin-desc">Revelar as dores latentes</div>
+        <div class="spin-badge" style="display:none;--active-color:#6E1A1A;--active-bg:#FAF0EA;">2 cards</div>
+      </div>
+    </button>
+    <button class="spin-btn" id="btn-I" onclick="setPhase('I')"
+      style="--active-color:#4A1A6E;--active-border:#8A4AC4;--active-bg:#F2EAFA;">
+      <span class="spin-letter" style="--active-color:#4A1A6E;">I</span>
+      <div class="spin-info">
+        <div class="spin-name">Implicação</div>
+        <div class="spin-desc">Ampliar o peso do problema</div>
+        <div class="spin-badge" style="display:none;--active-color:#4A1A6E;--active-bg:#F2EAFA;">2 cards</div>
+      </div>
+    </button>
+    <button class="spin-btn" id="btn-N" onclick="setPhase('N')"
+      style="--active-color:#1A5C2E;--active-border:#3AAC6A;--active-bg:#EAFAF0;">
+      <span class="spin-letter" style="--active-color:#1A5C2E;">N</span>
+      <div class="spin-info">
+        <div class="spin-name">Necessidade</div>
+        <div class="spin-desc">O gestor descreve a solução</div>
+        <div class="spin-badge" style="display:none;--active-color:#1A5C2E;--active-bg:#EAFAF0;">2 cards</div>
+      </div>
+    </button>
+
+    <div class="sidebar-divider"></div>
+    <p class="sidebar-label">Referência rápida</p>
+    <button class="spin-btn" onclick="showCheatsheet()" id="btn-cheat"
+      style="--active-color:#5C5A6E;--active-border:#A9A8B3;--active-bg:#F1F0EE;">
+      <span class="spin-letter" style="font-size:16px;color:var(--ink-faint);">↗</span>
+      <div class="spin-info">
+        <div class="spin-name" style="color:var(--ink-muted);">Visão geral SPIN</div>
+        <div class="spin-desc">Todas as fases de uma vez</div>
+      </div>
+    </button>
+  </aside>
+
+  <main class="main" id="main-area">
+    <!-- Rendered by JS -->
+  </main>
+</div>
+
+<script>
+const PHASES = {
+  S: {
+    letter: 'S',
+    name: 'Situação',
+    objective: 'Use no início da conversa para mapear o cenário da escola. O objetivo é entender — não vender. Cada informação coletada aqui alimenta as perguntas de Problema.',
+    color: '#1A3C6E',
+    bg: '#EAF0FA',
+    mid: '#4A7BC4',
+    cards: [
+      {
+        question: 'Qual é o tamanho e o perfil da escola?',
+        context: 'Entenda o porte da escola para dimensionar a proposta e personalizar o tom da conversa. Uma escola com 80 alunos tem uma realidade diferente de uma com 800.',
+        scripts: [
+          { label: 'Abertura', text: '"Antes de tudo, quero entender melhor a realidade de vocês. Quantos alunos a escola atende hoje, e quais são as séries que trabalham?"' },
+          { label: 'Aprofundar', text: '"Como funciona a estrutura pedagógica de vocês — existe coordenação por ciclo ou é uma equipe integrada?"' },
+          { label: 'Histórico', text: '"A escola já participou de projetos externos parceiros? Como foi a experiência?"' }
+        ],
+        tip: 'Anote tudo que o gestor disser. Essas informações viram argumentos nas próximas etapas.',
+        sinais_positivos: ['Escola aberta a parcerias', 'Coordenação pedagógica ativa', 'Já teve projetos externos'],
+        sinais_atencao: ['Resistência a "mais um projeto"', 'Calendário muito fechado'],
+        objection: null
+      },
+      {
+        question: 'Como a escrita é trabalhada hoje na escola?',
+        context: 'Identifique se há uma rotina estruturada de produção textual além do currículo obrigatório. A ausência disso é o ponto de entrada natural para as perguntas de Problema.',
+        scripts: [
+          { label: 'Direto', text: '"Além das redações curriculares, a escola tem algum projeto focado em produção de texto ou expressão criativa dos alunos?"' },
+          { label: 'Alternativo', text: '"Os professores costumam ter espaço no planejamento para projetos autorais — coisas que vão além do conteúdo obrigatório?"' },
+          { label: 'Visual', text: '"Vocês já fizeram alguma feira literária, publicação, ou exposição de trabalhos escritos dos alunos?"' }
+        ],
+        tip: 'Se a resposta for "não", não pule para a solução. Vá para as perguntas de Problema com calma.',
+        sinais_positivos: ['Interesse em projetos criativos', 'Professor engajado mencionado', 'Já tentou algo parecido'],
+        sinais_atencao: ['Escola muito tradicional', 'Foco só em resultados de prova'],
+        objection: null
+      }
+    ]
+  },
+  P: {
+    letter: 'P',
+    name: 'Problema',
+    objective: 'Faça o gestor reconhecer as dores com as próprias palavras. Não aponte o problema — conduza perguntas para que ele o verbalize. Quem nomeia o problema, sente o problema.',
+    color: '#6E1A1A',
+    bg: '#FAF0EA',
+    mid: '#C44A4A',
+    cards: [
+      {
+        question: 'O engajamento com escrita e leitura é um desafio real?',
+        context: 'Quase toda escola sente isso. Deixe o gestor falar. Resista ao impulso de completar a frase dele com a sua solução.',
+        scripts: [
+          { label: 'Abertura', text: '"Os professores costumam relatar dificuldade em motivar os alunos para atividades de produção de texto? Como isso aparece na prática?"' },
+          { label: 'Comparar', text: '"Você percebe diferença de engajamento entre atividades criativas e as convencionais, como provas e exercícios?"' },
+          { label: 'Reação', text: '"Quando um trabalho do aluno é exibido publicamente ou reconhecido, qual costuma ser a reação dele?"' }
+        ],
+        tip: 'Silêncio é poderoso aqui. Faça a pergunta e espere. Não preencha o espaço.',
+        sinais_positivos: ['Gestor reconhece o problema', 'Menciona alunos desmotivados', 'Traz exemplos concretos'],
+        sinais_atencao: ['Diz que "está tudo bem"', 'Desconversa ou muda de assunto rapidamente'],
+        objection: { q: '"Meus alunos são engajados, não tenho esse problema."', a: '"Que ótimo! E quando chega em produção de texto especificamente, esse engajamento se mantém? É bastante comum o aluno gostar da escola, mas travar na hora de criar algo autoral."' }
+      },
+      {
+        question: 'Os projetos da escola geram algo concreto e significativo para o aluno?',
+        context: 'Projetos sem produto final real perdem o aluno — e perdem as famílias. Este é o ponto de entrada para a ideia do livro autoral sem citar o produto ainda.',
+        scripts: [
+          { label: 'Produto final', text: '"Quando um projeto pedagógico não tem um resultado tangível — algo que o aluno possa guardar ou mostrar — qual é a reação dele e das famílias ao final?"' },
+          { label: 'Família', text: '"As famílias costumam cobrar atividades que gerem algo que elas possam valorizar ou compartilhar?"' },
+          { label: 'Retrospecto', text: '"A escola já tentou um projeto que não engajou como esperado? O que você acha que faltou para dar certo?"' }
+        ],
+        tip: 'A palavra "concreto" é chave. Repita-a se o gestor a usar — isso ancorará o valor do livro físico mais à frente.',
+        sinais_positivos: ['Fala em "produto real"', 'Cita demanda das famílias', 'Reconhece que projetos morrem sem entrega'],
+        sinais_atencao: ['Não vê valor em produto físico', 'Escola foca só em processo'],
+        objection: { q: '"Não preciso de projetos externos, os professores já fazem isso."', a: '"Entendo, e isso é muito positivo. A questão que escuto bastante é que esses projetos internos raramente chegam a um produto final concreto — e é esse passo que faz toda a diferença para o aluno e para a família. O que vocês produzem hoje chega a ter uma entrega física?"' }
+      }
+    ]
+  },
+  I: {
+    letter: 'I',
+    name: 'Implicação',
+    objective: 'Esta é a etapa mais poderosa e mais subutilizada. Amplie as consequências do problema. O gestor precisa sentir o impacto antes de valorizar qualquer solução.',
+    color: '#4A1A6E',
+    bg: '#F2EAFA',
+    mid: '#8A4AC4',
+    cards: [
+      {
+        question: 'O que acontece com o aluno que nunca se vê como autor?',
+        context: 'Conecte a ausência de projetos autorais ao desenvolvimento emocional do aluno. Impactos humanos têm mais peso em contexto educacional do que dados frios.',
+        scripts: [
+          { label: 'Autoestima', text: '"Quando o aluno nunca cria algo que sinta como seu de verdade, como isso afeta a relação dele com a escola e com a aprendizagem em geral?"' },
+          { label: 'Professores', text: '"Professores já comentaram sobre alunos que se desconectam das atividades porque não sentem que a voz deles importa?"' },
+          { label: 'Memória', text: '"Se um aluno terminar o ano sem ter produzido nada que considere autenticamente dele, o que fica? Qual é a memória que ele carrega da escola?"' }
+        ],
+        tip: 'Não force emoção. Se o gestor der uma resposta superficial, aprofunde com "E o que você acha que está por trás disso?"',
+        sinais_positivos: ['Gestor demonstra empatia pelos alunos', 'Traz exemplos de alunos específicos', 'Menciona bem-estar ou propósito'],
+        sinais_atencao: ['Foco exclusivo em métricas e notas', 'Pouca sensibilidade ao aspecto emocional'],
+        objection: { q: '"Não temos como medir esse tipo de impacto."', a: '"Faz sentido. Mas o que os professores observam no comportamento dos alunos quando eles produzem algo que vai além da nota — que vai ser visto por outras pessoas? Esse efeito é bem visível, mesmo sem medir."' }
+      },
+      {
+        question: 'O que a ausência de projetos diferenciados custa para a escola?',
+        context: 'Para escolas que concorrem por matrícula, projetos autorais são diferenciais de posicionamento. Use com cuidado — só quando houver abertura clara para esse território.',
+        scripts: [
+          { label: 'Percepção', text: '"Quando as famílias comparam escolas, você percebe que projetos com produto concreto — exposições, publicações — pesam na decisão delas?"' },
+          { label: 'Redes sociais', text: '"Um projeto em que o aluno se torna autor do próprio livro teria visibilidade nas redes da escola? Isso tem impacto na percepção da comunidade?"' },
+          { label: 'Concorrência', text: '"Se uma escola próxima passasse a oferecer um projeto desse tipo e a de vocês não, qual seria o impacto?"' }
+        ],
+        tip: 'Não abra essa linha de raciocínio antes de ter rapport. Mal calibrada, parece ameaça. Bem calibrada, é um espelho de oportunidade.',
+        sinais_positivos: ['Gestor fala em diferenciação', 'Menciona concorrência local', 'Preocupação com matrículas'],
+        sinais_atencao: ['Escola pública ou filantrópica sem foco em matrículas', 'Gestor focado apenas no pedagógico'],
+        objection: { q: '"Não me preocupo com o que outras escolas fazem."', a: '"Totalmente justo. E independente da concorrência, o que eu percebi nas escolas que participaram é que o impacto interno é muito forte — os próprios professores ficam mais motivados. É mais sobre o que o projeto desperta dentro da escola do que sobre comparação externa."' }
+      }
+    ]
+  },
+  N: {
+    letter: 'N',
+    name: 'Necessidade de Solução',
+    objective: 'Faça o próprio gestor articular o valor da solução. Quando ele descreve o benefício com as próprias palavras, a decisão fica muito mais natural — e a resistência cai.',
+    color: '#1A5C2E',
+    bg: '#EAFAF0',
+    mid: '#3AAC6A',
+    cards: [
+      {
+        question: 'Como seria ter um projeto que entrega engajamento real e um produto concreto?',
+        context: 'Deixe o gestor imaginar o cenário ideal. Você só confirma, complementa e ancora o que ele descrever à sua proposta.',
+        scripts: [
+          { label: 'Ideal', text: '"Imaginando um projeto em que cada aluno sai com um livro que ele mesmo escreveu — o que isso significaria para o projeto pedagógico de vocês?"' },
+          { label: 'Família', text: '"Como as famílias reagiriam ao saber que o filho se tornou autor de verdade, com um livro físico com o nome dele na capa?"' },
+          { label: 'Professores', text: '"Esse tipo de projeto ajudaria os professores a trabalhar as competências de escrita de um jeito mais significativo do que o currículo convencional permite?"' }
+        ],
+        tip: 'Ouça mais do que fala. A resposta do gestor aqui é o seu melhor argumento de venda — literalmente.',
+        sinais_positivos: ['Gestor constrói o cenário com entusiasmo', 'Menciona alunos, famílias e professores', 'Pergunta "como funciona?"'],
+        sinais_atencao: ['Resposta genérica ou monossilábica', 'Ceticismo sobre execução'],
+        objection: { q: '"Parece interessante, mas já temos muita coisa no calendário."', a: '"Faz todo o sentido. Justamente por isso o projeto é projetado para encaixar no que os professores já fazem — ele amplifica o que existe, não cria uma demanda nova. Posso mostrar como outras escolas encaixaram no calendário em menos de 30 minutos de conversa?"' }
+      },
+      {
+        question: 'O que precisaria acontecer para esse projeto ser aprovado aí?',
+        context: 'Identifique as etapas reais de aprovação e os decisores envolvidos. Encerre sempre propondo um próximo passo concreto — sem ambiguidade.',
+        scripts: [
+          { label: 'Aprovação', text: '"Quem mais precisaria estar alinhado para um projeto desse tipo ser implementado — direção, coordenação, professores?"' },
+          { label: 'Próximo passo', text: '"O projeto é gratuito para a escola. O que precisaria acontecer internamente para vocês conseguirem encaixar no segundo semestre?"' },
+          { label: 'Livro físico', text: '"No final, as famílias que quiserem podem adquirir o livro físico com o texto do filho. Isso simplifica ou complexifica a aprovação interna?"' }
+        ],
+        tip: 'Saia da reunião com uma data e um contato. "Vou te mandar mais informações" não é próximo passo — é adiamento.',
+        sinais_positivos: ['Nomeia um decisor', 'Propõe uma data', 'Pede material para apresentar internamente'],
+        sinais_atencao: ['Diz que vai "ver"', '"Me manda um e-mail" sem data de retorno'],
+        objection: { q: '"Preciso pensar e te retorno."', a: '"Claro, faz sentido. Para facilitar: o que você precisaria ter em mãos para levar isso à coordenação? Posso preparar um resumo de uma página com tudo que vocês precisam. E quando seria uma boa hora para um retorno — essa semana ou na próxima?"' }
+      }
+    ]
+  }
+};
+
+let currentPhase = 'S';
+let currentCard = 0;
+let currentScript = 0;
+const visited = new Set();
+
+function setPhase(p) {
+  currentPhase = p;
+  currentCard = 0;
+  currentScript = 0;
+  updateSidebar();
+  renderMain();
+}
+
+function updateSidebar() {
+  ['S','P','I','N'].forEach(p => {
+    const btn = document.getElementById('btn-' + p);
+    btn.classList.toggle('active', p === currentPhase);
+    const badge = btn.querySelector('.spin-badge');
+    if (badge) badge.style.display = p === currentPhase ? 'inline-block' : 'none';
+  });
+  document.getElementById('btn-cheat').classList.remove('active');
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = 8;
+  const count = visited.size;
+  document.getElementById('progress-label').textContent = count + ' de ' + total;
+  const dots = document.getElementById('progress-dots');
+  dots.innerHTML = Array.from({length: total}, (_, i) => {
+    const cls = i < count ? 'done' : (i === count ? 'active' : '');
+    return '<div class="dot ' + cls + '"></div>';
+  }).join('');
+}
+
+function cardKey(p, i) { return p + '-' + i; }
+
+function renderMain() {
+  const phase = PHASES[currentPhase];
+  const card = phase.cards[currentCard];
+  const total = phase.cards.length;
+  visited.add(cardKey(currentPhase, currentCard));
+  updateProgress();
+
+  const cssBg = phase.bg;
+  const cssColor = phase.color;
+  const cssMid = phase.mid;
+
+  const scriptTabsHtml = card.scripts.map((s, i) =>
+    `<button class="script-tab${i===currentScript?' active':''}" onclick="setScript(${i})">${s.label}</button>`
+  ).join('');
+
+  const sinaisPos = card.sinais_positivos.map(s =>
+    `<div class="signal"><div class="signal-dot green"></div><span>${s}</span></div>`
+  ).join('');
+  const sinaisAtt = card.sinais_atencao.map(s =>
+    `<div class="signal"><div class="signal-dot red"></div><span>${s}</span></div>`
+  ).join('');
+
+  const objHtml = card.objection ? `
+    <div>
+      <div class="card-section-title">Objeção comum nesta etapa</div>
+      <div class="objection-strip">
+        <div class="objection-q">🗣 "${card.objection.q}"</div>
+        <div class="objection-a">${card.objection.a}</div>
+      </div>
+    </div>
+  ` : '';
+
+  const pct = ((currentCard + 1) / total * 100).toFixed(0);
+
+  document.getElementById('main-area').innerHTML = `
+    <div style="--phase-color:${cssColor};--phase-bg:${cssBg};--phase-mid:${cssMid};">
+      <div class="phase-header">
+        <div>
+          <div class="phase-eyebrow">${phase.letter} — ${phase.name}</div>
+          <div class="phase-title">${phase.objective}</div>
+        </div>
+        <div class="phase-nav">
+          <button onclick="prevCard()" ${currentCard===0?'disabled':''}
+            title="Card anterior">&#8592;</button>
+          <button onclick="nextCard()" ${currentCard===total-1?'disabled':''}
+            title="Próximo card">&#8594;</button>
+        </div>
+      </div>
+
+      <div class="card-counter">
+        Card ${currentCard+1} de ${total}
+        <div class="card-counter-bar"><div class="card-counter-fill" style="width:${pct}%"></div></div>
+      </div>
+
+      <div class="battlecard">
+        <div class="card-top" style="background:${cssBg};">
+          <div class="card-type-tag" style="color:${cssColor};">${phase.name}</div>
+          <div class="card-question">${card.question}</div>
+          <div class="card-context">${card.context}</div>
+        </div>
+
+        <div class="card-body">
+          <div>
+            <div class="card-section-title">Scripts prontos para usar</div>
+            <div class="script-tabs" id="script-tabs">${scriptTabsHtml}</div>
+            <div class="script-box" id="script-box">"${card.scripts[currentScript].text}"</div>
+          </div>
+
+          <div>
+            <div class="card-section-title">Sinais de escuta</div>
+            <div class="signals-grid">
+              ${sinaisPos}
+              ${sinaisAtt}
+            </div>
+          </div>
+
+          ${objHtml}
+
+          <div class="tip-box">
+            <div class="tip-icon">💡</div>
+            <div class="tip-text"><strong>Dica de campo:</strong> ${card.tip}</div>
+          </div>
+        </div>
+
+        <div class="card-footer">
+          <span class="footer-hint">Use as abas acima para variar o script</span>
+          <div class="footer-btns">
+            <button class="btn" onclick="prevCard()" ${currentCard===0?'disabled':''}>← Anterior</button>
+            <button class="btn primary" onclick="nextCard()" ${currentCard===total-1?'disabled':''}>Próximo →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function setScript(i) {
+  currentScript = i;
+  const phase = PHASES[currentPhase];
+  const card = phase.cards[currentCard];
+  document.querySelectorAll('.script-tab').forEach((t, idx) => t.classList.toggle('active', idx === i));
+  document.getElementById('script-box').textContent = '"' + card.scripts[i].text + '"';
+}
+
+function prevCard() {
+  if (currentCard > 0) { currentCard--; currentScript = 0; renderMain(); }
+}
+function nextCard() {
+  const total = PHASES[currentPhase].cards.length;
+  if (currentCard < total - 1) { currentCard++; currentScript = 0; renderMain(); }
+}
+
+function showCheatsheet() {
+  document.querySelectorAll('.spin-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn-cheat').classList.add('active');
+
+  const rows = Object.values(PHASES).map(p => `
+    <tr style="border-bottom:1px solid #E8E7E2;">
+      <td style="padding:12px 16px;font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:${p.color};">${p.letter}</td>
+      <td style="padding:12px 16px;font-size:13px;font-weight:600;color:#0F0E17;">${p.name}</td>
+      <td style="padding:12px 16px;font-size:12px;color:#5C5A6E;line-height:1.5;">${p.objective}</td>
+      <td style="padding:12px 16px;">
+        ${p.cards.map(c => `<div style="font-size:12px;color:#0F0E17;padding:4px 0;border-bottom:0.5px solid #E8E7E2;">"${c.question}"</div>`).join('')}
+      </td>
+    </tr>
+  `).join('');
+
+  document.getElementById('main-area').innerHTML = `
+    <div style="--phase-color:#5C5A6E;--phase-bg:#F1F0EE;--phase-mid:#888;">
+      <div class="phase-header">
+        <div>
+          <div class="phase-eyebrow">Referência rápida</div>
+          <div class="phase-title">Visão geral do SPIN</div>
+          <div class="phase-objective">Todas as 4 etapas e suas perguntas centrais em um só lugar.</div>
+        </div>
+      </div>
+      <div style="background:#fff;border-radius:12px;border:1px solid #E8E7E2;overflow:hidden;">
+        <table style="width:100%;border-collapse:collapse;">
+          <thead>
+            <tr style="background:#F1F0EE;">
+              <th style="padding:10px 16px;text-align:left;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#A9A8B3;">Letra</th>
+              <th style="padding:10px 16px;text-align:left;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#A9A8B3;">Etapa</th>
+              <th style="padding:10px 16px;text-align:left;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#A9A8B3;">Objetivo</th>
+              <th style="padding:10px 16px;text-align:left;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#A9A8B3;">Perguntas</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+      <div style="margin-top:1.5rem;padding:1.25rem;background:#fff;border-radius:12px;border:1px solid #E8E7E2;">
+        <div class="card-section-title">Fluxo recomendado por reunião</div>
+        <div style="display:flex;gap:0;margin-top:12px;overflow-x:auto;">
+          ${[
+            {step:'Abertura',time:'0–3 min',desc:'Rapport e contexto. Use S.'},
+            {step:'Diagnóstico',time:'3–10 min',desc:'Perguntas P e I. Deixe falar.'},
+            {step:'Necessidade',time:'10–18 min',desc:'Perguntas N. Ouça mais.'},
+            {step:'Próximo passo',time:'18–25 min',desc:'Data + contato concreto.'}
+          ].map((s, i, arr) => `
+            <div style="flex:1;min-width:130px;padding:12px 14px;${i<arr.length-1?'border-right:1px solid #E8E7E2;':''}">
+              <div style="font-size:11px;font-weight:600;color:#0F0E17;">${s.step}</div>
+              <div style="font-size:10px;color:#8A4AC4;font-weight:500;margin:2px 0;">${s.time}</div>
+              <div style="font-size:11px;color:#5C5A6E;line-height:1.5;margin-top:4px;">${s.desc}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// Init
+setPhase('S');
+</script>
+</body>
+</html>
